@@ -47,6 +47,17 @@ class _AccountUserProfileState extends State<AccountUserProfile> {
   }
 
   @override
+  void didUpdateWidget(covariant AccountUserProfile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Keep the editing controller in sync with the latest profile name. Without
+    // this, the field would keep showing a stale (cached) name even after the
+    // bloc has loaded the up-to-date profile from the backend. See issue #8775.
+    if (oldWidget.name != widget.name && !isEditing) {
+      nameController.text = widget.name;
+    }
+  }
+
+  @override
   void dispose() {
     nameController.dispose();
     focusNode.removeListener(_handleFocusChange);
