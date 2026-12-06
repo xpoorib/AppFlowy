@@ -35,3 +35,27 @@ extension FlowyAsyncResultExtension<S, F extends Object>
     return then((result) => result..onFailure(onFailure));
   }
 }
+
+/// Extensions for converting a plain [Future] into a [FlowyAsyncResult].
+extension FlowyResultFutureExtension<S> on Future<S> {
+  /// Wraps a future that may throw into a [FlowyAsyncResult].
+  ///
+  /// Completes with [FlowyResult.success] when the future completes normally,
+  /// or [FlowyResult.failure] with the error produced by [onError] when it
+  /// throws. This mirrors [FlowyResult.guard] for asynchronous computations.
+  ///
+  /// ```dart
+  /// final result = await fetchProfile().guard(
+  ///   onError: (error, _) => error.toString(),
+  /// );
+  /// ```
+  Future<FlowyResult<S, F>> guard<F extends Object>({
+    required F Function(Object error, StackTrace stackTrace) onError,
+  }) async {
+    try {
+      return FlowyResult.success(await this);
+    } catch (error, stackTrace) {
+      return FlowyResult.failure(onError(error, stackTrace));
+    }
+  }
+}

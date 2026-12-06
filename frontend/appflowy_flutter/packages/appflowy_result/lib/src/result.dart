@@ -5,6 +5,30 @@ abstract class FlowyResult<S, F extends Object> {
 
   factory FlowyResult.failure(F f) => FlowyFailure(f);
 
+  /// Wraps a computation that may throw into a [FlowyResult].
+  ///
+  /// Returns [FlowyResult.success] when [fn] returns normally, or
+  /// [FlowyResult.failure] with the error produced by [onError] when [fn]
+  /// throws. This removes the need for repetitive try/catch boilerplate when
+  /// converting throwing calls into the [FlowyResult] type.
+  ///
+  /// ```dart
+  /// final result = FlowyResult.guard(
+  ///   () => int.parse(maybeNotANumber),
+  ///   onError: (error, _) => error.toString(),
+  /// );
+  /// ```
+  static FlowyResult<S, F> guard<S, F extends Object>(
+    S Function() fn, {
+    required F Function(Object error, StackTrace stackTrace) onError,
+  }) {
+    try {
+      return FlowyResult.success(fn());
+    } catch (error, stackTrace) {
+      return FlowyResult.failure(onError(error, stackTrace));
+    }
+  }
+
   T fold<T>(T Function(S s) onSuccess, T Function(F f) onFailure);
 
   FlowyResult<T, F> map<T>(T Function(S success) fn);

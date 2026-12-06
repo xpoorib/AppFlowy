@@ -42,7 +42,17 @@ class _SettingsAccountViewState extends State<SettingsAccountView> {
       create: (context) =>
           getIt<SettingsUserViewBloc>(param1: widget.userProfile)
             ..add(const SettingsUserEvent.initial()),
-      child: BlocBuilder<SettingsUserViewBloc, SettingsUserState>(
+      child: BlocConsumer<SettingsUserViewBloc, SettingsUserState>(
+        // The bloc fetches the up-to-date profile from the backend as soon as
+        // the settings dialog opens. Keep the locally cached name in sync with
+        // it so we never keep displaying a stale (cached) name. See issue #8775.
+        listenWhen: (previous, current) =>
+            previous.userProfile.name != current.userProfile.name,
+        listener: (context, state) {
+          if (userName != state.userProfile.name) {
+            setState(() => userName = state.userProfile.name);
+          }
+        },
         builder: (context, state) {
           return SettingsBody(
             title: LocaleKeys.newSettings_myAccount_title.tr(),
